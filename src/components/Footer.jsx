@@ -1,39 +1,85 @@
-import { Compass, Instagram, Youtube, Mail } from 'lucide-react';
-import Brand from './Brand';
+'use client';
+import { Instagram, Youtube, Facebook } from 'lucide-react';
 
 export default function Footer() {
   return (
-    <footer className="relative border-t border-white/10 mt-20">
-      <div className="max-w-7xl mx-auto px-6 py-16 grid md:grid-cols-4 gap-10">
-        <div className="md:col-span-2">
-          <div className="flex items-center gap-3">
-            <Compass className="h-7 w-7 text-ember" />
-            <Brand size="lg" gradient />
+    <footer className="relative" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+      <div className="max-w-7xl mx-auto px-6 py-16">
+        <div className="grid md:grid-cols-3 gap-12 mb-16">
+          {/* Left — brand */}
+          <div>
+            <p className="font-display text-2xl font-medium mb-3" style={{ color: '#F5F5F5' }}>
+              SafarMates
+            </p>
+            <p className="text-sm font-light" style={{ color: '#A8A8A8', lineHeight: 1.7 }}>
+              Luxury Travel Experiences
+            </p>
           </div>
-          <p className="mt-4 text-sand/70 max-w-sm">
-            A small crew of riders, guides and storytellers crafting trips that you will
-            still talk about a decade later.
+
+          {/* Center — links */}
+          <div>
+            <p className="eyebrow mb-5">Explore</p>
+            <ul className="space-y-3">
+              {['Destinations', 'Experiences', 'About', 'Gallery'].map((link) => (
+                <li key={link}>
+                  <a
+                    href={`#${link.toLowerCase()}`}
+                    className="text-sm font-light transition-colors duration-300"
+                    style={{ color: 'rgba(245,245,245,0.6)' }}
+                    onMouseEnter={(e) => (e.target.style.color = '#C5A46D')}
+                    onMouseLeave={(e) => (e.target.style.color = 'rgba(245,245,245,0.6)')}
+                  >
+                    {link}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Right — social */}
+          <div>
+            <p className="eyebrow mb-5">Follow Us</p>
+            <div className="flex gap-4">
+              {[
+                { Icon: Instagram, label: 'Instagram' },
+                { Icon: Youtube, label: 'YouTube' },
+                { Icon: Facebook, label: 'Facebook' },
+              ].map(({ Icon, label }) => (
+                <a
+                  key={label}
+                  href="#"
+                  aria-label={label}
+                  className="h-10 w-10 rounded-full flex items-center justify-center transition-all duration-300"
+                  style={{ border: '1px solid rgba(255,255,255,0.1)', color: 'rgba(245,245,245,0.6)' }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = 'rgba(197,164,109,0.5)';
+                    e.currentTarget.style.color = '#C5A46D';
+                    e.currentTarget.style.background = 'rgba(197,164,109,0.08)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)';
+                    e.currentTarget.style.color = 'rgba(245,245,245,0.6)';
+                    e.currentTarget.style.background = 'transparent';
+                  }}
+                >
+                  <Icon className="h-4 w-4" />
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div
+          className="flex flex-col md:flex-row items-center justify-between pt-8 gap-4"
+          style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}
+        >
+          <p className="text-xs" style={{ color: 'rgba(245,245,245,0.35)' }}>
+            © 2026 SafarMates
+          </p>
+          <p className="text-xs" style={{ color: 'rgba(245,245,245,0.35)' }}>
+            Crafted with passion.
           </p>
         </div>
-        <div>
-          <p className="eyebrow mb-4">explore</p>
-          <ul className="space-y-2 text-sand/80">
-            <li><a href="#destinations" className="hover:text-ember">Destinations</a></li>
-            <li><a href="#services" className="hover:text-ember">Services</a></li>
-            <li><a href="#booking" className="hover:text-ember">Booking</a></li>
-          </ul>
-        </div>
-        <div>
-          <p className="eyebrow mb-4">say hi</p>
-          <ul className="space-y-2 text-sand/80">
-            <li className="flex items-center gap-2"><Mail className="h-4 w-4" /> hello@safarmates.travel</li>
-            <li className="flex items-center gap-2"><Instagram className="h-4 w-4" /> @safarmates</li>
-            <li className="flex items-center gap-2"><Youtube className="h-4 w-4" /> /safarmates</li>
-          </ul>
-        </div>
-      </div>
-      <div className="border-t border-white/10 py-6 text-center text-sand/50 text-sm">
-        © {new Date().getFullYear()} सफ़रmates Travel Co. — Crafted for the curious.
       </div>
     </footer>
   );

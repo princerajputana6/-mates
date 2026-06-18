@@ -1,12 +1,24 @@
 'use client';
-import { motion, useScroll, useTransform, useMotionValue, useSpring, useMotionTemplate } from 'framer-motion';
-import { ArrowRight, Compass, Play, Navigation2, MapPin, Thermometer, Gauge } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
+import { ArrowRight } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+
+const ease = [0.16, 1, 0.3, 1];
 
 export default function Hero() {
   const ref = useRef(null);
   const videoRef = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
+
+  // Parallax layers — each moves at different speed
+  const videoY = useTransform(scrollYProgress, [0, 1], ['0%', '30%']);
+  const videoScale = useTransform(scrollYProgress, [0, 1], [1.15, 1.3]);
+  const overlayOpacity = useTransform(scrollYProgress, [0, 0.8], [0.65, 0.95]);
+  const titleY = useTransform(scrollYProgress, [0, 0.8], ['0%', '-35%']);
+  const titleOpacity = useTransform(scrollYProgress, [0, 0.55], [1, 0]);
+  const subtitleY = useTransform(scrollYProgress, [0, 0.7], ['0%', '-20%']);
+
+  const springY = useSpring(titleY, { stiffness: 80, damping: 20 });
 
   useEffect(() => {
     const v = videoRef.current;
@@ -18,170 +30,183 @@ export default function Hero() {
     return () => v.removeEventListener('canplay', tryPlay);
   }, []);
 
-  // Scroll-driven parallax
-  const videoY = useTransform(scrollYProgress, [0, 1], ['0%', '25%']);
-  const videoScale = useTransform(scrollYProgress, [0, 1], [1.05, 1.25]);
-  const overlayOpacity = useTransform(scrollYProgress, [0, 0.6], [0.55, 0.95]);
-  const titleY = useTransform(scrollYProgress, [0, 1], ['0%', '-30%']);
-  const titleOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
-
-  // Mouse-tracking — every layer moves a different amount
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const mx = useSpring(mouseX, { stiffness: 80, damping: 20 });
-  const my = useSpring(mouseY, { stiffness: 80, damping: 20 });
-  const tx1 = useTransform(mx, (v) => v * 20);
-  const ty1 = useTransform(my, (v) => v * 20);
-  const tx2 = useTransform(mx, (v) => v * -10);
-  const ty2 = useTransform(my, (v) => v * -10);
-  const rotX = useTransform(my, (v) => v * -6);
-  const rotY = useTransform(mx, (v) => v * 6);
-
-  // Cursor spotlight
-  const cx = useMotionValue(50);
-  const cy = useMotionValue(50);
-  const spotlight = useMotionTemplate`radial-gradient(600px circle at ${cx}% ${cy}%, rgba(255,122,24,0.18), transparent 60%)`;
-
-  function onMouseMove(e) {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    mouseX.set(nx);
-    mouseY.set(ny);
-    cx.set(((e.clientX - rect.left) / rect.width) * 100);
-    cy.set(((e.clientY - rect.top) / rect.height) * 100);
-  }
+  const words1 = ['TRAVEL', 'THAT'];
+  const words2 = ['FEELS', 'EXTRAORDINARY'];
 
   return (
-    <section
-      ref={ref}
-      id="home"
-      onMouseMove={onMouseMove}
-      className="relative h-screen w-full overflow-hidden"
-      style={{ perspective: 1200 }}
-    >
-      {/* Background video */}
-      <motion.div style={{ y: videoY, scale: videoScale }} className="absolute inset-0 z-0">
+    <section ref={ref} id="home" className="relative h-screen w-full overflow-hidden">
+
+      {/* Video — deep parallax */}
+      <motion.div
+        style={{ y: videoY, scale: videoScale }}
+        className="absolute inset-0 z-0 origin-center will-change-transform"
+      >
         <video
           ref={videoRef}
           className="h-full w-full object-cover"
           src="/videos/hero.mp4"
           poster="/images/hero-poster.jpg"
-          autoPlay
-          loop
-          muted
-          defaultMuted
-          playsInline
-          preload="auto"
+          autoPlay loop muted defaultMuted playsInline preload="auto"
           aria-hidden="true"
         />
       </motion.div>
 
-      {/* Gradient overlays */}
+      {/* Cinematic gradient overlay — parallax */}
       <motion.div
         style={{ opacity: overlayOpacity }}
-        className="absolute inset-0 z-[1] bg-gradient-to-b from-ink/40 via-ink/60 to-ink pointer-events-none"
+        className="absolute inset-0 z-[1] pointer-events-none"
+        style={{
+          background: 'linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0.85) 100%)',
+        }}
       />
-      {/* Cursor spotlight */}
-      <motion.div style={{ background: spotlight }} className="pointer-events-none absolute inset-0 z-[2]" />
-      {/* Scanline / grid mask */}
+
+      {/* Vignette edges */}
       <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 z-[3] opacity-[0.06]"
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, white 1px, transparent 1px), linear-gradient(to bottom, white 1px, transparent 1px)',
-          backgroundSize: '64px 64px',
-        }}
+        className="absolute inset-0 z-[2] pointer-events-none"
+        style={{ background: 'radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.5) 100%)' }}
       />
 
-      {/* Floating ornaments — react to mouse */}
-      <motion.div
-        style={{ x: tx1, y: ty1 }}
-        aria-hidden
-        className="absolute top-24 left-10 h-24 w-24 rounded-full bg-ember/30 blur-3xl"
-      />
-      <motion.div
-        style={{ x: tx2, y: ty2 }}
-        aria-hidden
-        className="absolute bottom-32 right-12 h-40 w-40 rounded-full bg-sky/30 blur-3xl"
-      />
-
-      {/* Animated route SVG behind text */}
-      <RouteDoodle />
-
-      {/* HUD chips */}
-      <HudChips />
-
-      {/* Hero copy with 3D tilt + scroll fade */}
-      <motion.div
-        style={{
-          y: titleY,
-          opacity: titleOpacity,
-          rotateX: rotX,
-          rotateY: rotY,
-          transformStyle: 'preserve-3d',
-        }}
-        className="relative z-10 flex h-full flex-col items-center justify-center text-center px-6"
-      >
-        <motion.span
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.2 }}
-          className="eyebrow mb-6 flex items-center gap-2"
-        >
-          <Compass className="h-4 w-4 animate-spin-slow" />
-          <span className="font-deva not-italic text-sand/90">सफ़र</span>
-          <span>mates travel co.</span>
-        </motion.span>
-
-        <h1 className="section-title max-w-5xl">
-          <SplitReveal text="Ride beyond the" delay={0.25} />{' '}
-          <ScrambleWord word="horizon" />,
-          <br />
-          <SplitReveal text="chase the open" delay={0.55} />{' '}
-          <ScrambleWord word="road" delay={0.9} />.
-        </h1>
-
-        <motion.p
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 1, duration: 0.7 }}
-          className="mt-6 max-w-2xl text-base md:text-lg text-sand/80"
-        >
-          Curated motorbike expeditions, scenic bus journeys and once-in-a-lifetime
-          escapes — designed for travelers who like the long way around.
-        </motion.p>
-
+      {/* Floating gold dust particles */}
+      {[...Array(6)].map((_, i) => (
         <motion.div
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 1.15 }}
-          className="mt-10 flex flex-col sm:flex-row gap-4"
+          key={i}
+          className="absolute z-[3] rounded-full pointer-events-none"
+          style={{
+            width: `${2 + i}px`, height: `${2 + i}px`,
+            background: '#C5A46D',
+            left: `${10 + i * 15}%`,
+            top: `${20 + (i % 3) * 20}%`,
+            opacity: 0.3,
+          }}
+          animate={{
+            y: [-15, 15, -15],
+            x: [-8, 8, -8],
+            opacity: [0.2, 0.5, 0.2],
+          }}
+          transition={{ duration: 4 + i, repeat: Infinity, ease: 'easeInOut', delay: i * 0.5 }}
+        />
+      ))}
+
+      {/* HERO COPY */}
+      <motion.div
+        style={{ y: springY, opacity: titleOpacity }}
+        className="relative z-10 flex h-full flex-col items-center justify-center text-center px-6 will-change-transform"
+      >
+        {/* Eyebrow */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, delay: 0.2, ease }}
+          className="mb-8 flex items-center gap-4"
         >
-          <a href="#booking" className="btn-primary group">
-            Plan my trip
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </a>
-          <a href="#ride" className="btn-ghost">
-            <Play className="h-4 w-4" /> Watch the ride
-          </a>
+          <div className="h-px w-12" style={{ background: 'rgba(197,164,109,0.5)' }} />
+          <span className="eyebrow tracking-[0.5em]">Luxury Travel Experiences</span>
+          <div className="h-px w-12" style={{ background: 'rgba(197,164,109,0.5)' }} />
         </motion.div>
 
-        {/* Scroll cue */}
+        {/* Line 1 — word-by-word clip reveal */}
+        <div className="flex gap-[0.4em]">
+          {words1.map((word, i) => (
+            <div key={word} style={{ overflow: 'hidden' }}>
+              <motion.span
+                initial={{ y: '110%', opacity: 0 }}
+                animate={{ y: '0%', opacity: 1 }}
+                transition={{ duration: 1.1, delay: 0.35 + i * 0.12, ease }}
+                className="font-display block"
+                style={{ fontSize: 'clamp(52px, 10vw, 100px)', fontWeight: 500, color: '#F5F5F5', letterSpacing: '0.06em', lineHeight: 1 }}
+              >
+                {word}
+              </motion.span>
+            </div>
+          ))}
+        </div>
+
+        {/* Line 2 — gold, staggered */}
+        <div className="flex gap-[0.4em] mt-1">
+          {words2.map((word, i) => (
+            <div key={word} style={{ overflow: 'hidden' }}>
+              <motion.span
+                initial={{ y: '110%', opacity: 0 }}
+                animate={{ y: '0%', opacity: 1 }}
+                transition={{ duration: 1.1, delay: 0.6 + i * 0.14, ease }}
+                className="font-display block"
+                style={{ fontSize: 'clamp(52px, 10vw, 100px)', fontWeight: 500, color: '#C5A46D', letterSpacing: '0.06em', lineHeight: 1 }}
+              >
+                {word}
+              </motion.span>
+            </div>
+          ))}
+        </div>
+
+        {/* Decorative line */}
+        <motion.div
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: 1 }}
+          transition={{ duration: 1.2, delay: 0.9, ease }}
+          className="mt-6 h-px w-24 origin-left"
+          style={{ background: 'linear-gradient(90deg, #C5A46D, transparent)' }}
+        />
+
+        {/* Subtitle — slides up, different timing */}
+        <motion.p
+          style={{ y: subtitleY }}
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, delay: 1.0, ease }}
+          className="mt-6 max-w-xl text-base md:text-lg font-light"
+          style={{ color: 'rgba(245,245,245,0.7)', letterSpacing: '0.02em', lineHeight: 1.8 }}
+        >
+          Luxury journeys crafted for explorers who seek experiences, not itineraries.
+        </motion.p>
+
+        {/* CTA */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, delay: 1.15, ease }}
+          className="mt-10 flex flex-col sm:flex-row gap-4 items-center"
+        >
+          <motion.a
+            href="#booking"
+            whileHover={{ scale: 1.05, boxShadow: '0 0 40px rgba(197,164,109,0.35)' }}
+            whileTap={{ scale: 0.97 }}
+            className="inline-flex items-center gap-3 rounded-full px-8 py-4 text-sm font-medium tracking-widest uppercase transition-colors duration-300"
+            style={{
+              backdropFilter: 'blur(20px)',
+              WebkitBackdropFilter: 'blur(20px)',
+              border: '1px solid rgba(255,255,255,0.15)',
+              color: '#F5F5F5',
+              letterSpacing: '0.15em',
+            }}
+          >
+            Start Your Journey
+            <ArrowRight className="h-4 w-4" />
+          </motion.a>
+
+          <motion.a
+            href="#story"
+            whileHover={{ color: '#C5A46D' }}
+            className="text-sm font-light tracking-widest uppercase transition-colors duration-300"
+            style={{ color: 'rgba(245,245,245,0.5)', letterSpacing: '0.12em' }}
+          >
+            Discover More ↓
+          </motion.a>
+        </motion.div>
+
+        {/* Scroll indicator */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 1.4 }}
-          className="absolute bottom-10 left-1/2 -translate-x-1/2"
+          transition={{ delay: 1.8 }}
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
         >
-          <div className="flex flex-col items-center gap-2 text-sand/60">
-            <span className="text-[10px] tracking-[0.4em] uppercase">scroll</span>
+          <span className="text-[9px] tracking-[0.55em] uppercase" style={{ color: 'rgba(245,245,245,0.35)' }}>scroll</span>
+          <div className="relative h-12 w-[1px] overflow-hidden" style={{ background: 'rgba(255,255,255,0.1)' }}>
             <motion.div
-              className="h-10 w-[2px] bg-gradient-to-b from-ember to-transparent"
-              animate={{ scaleY: [0.4, 1, 0.4] }}
-              transition={{ repeat: Infinity, duration: 2 }}
-              style={{ transformOrigin: 'top' }}
+              className="absolute top-0 left-0 w-full"
+              style={{ background: 'linear-gradient(to bottom, #C5A46D, transparent)' }}
+              animate={{ height: ['0%', '100%', '0%'], top: ['0%', '0%', '100%'] }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
             />
           </div>
         </motion.div>
@@ -189,116 +214,3 @@ export default function Hero() {
     </section>
   );
 }
-
-/* ───────── helpers ───────── */
-
-function SplitReveal({ text, delay = 0 }) {
-  return (
-    <span className="inline-block overflow-hidden align-bottom">
-      <motion.span
-        initial={{ y: '110%' }}
-        animate={{ y: '0%' }}
-        transition={{ delay, duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }}
-        className="inline-block"
-      >
-        {text}
-      </motion.span>
-    </span>
-  );
-}
-
-const GLYPHS = '!<>-_\\/[]{}—=+*^?#________ABCDEFGHJKLMNPQRSTUVWXYZ';
-
-function ScrambleWord({ word, delay = 0.5 }) {
-  const [out, setOut] = useState('');
-  useEffect(() => {
-    let mounted = true;
-    let i = 0;
-    const start = setTimeout(() => {
-      const tick = () => {
-        if (!mounted) return;
-        i += 1;
-        const reveal = Math.min(word.length, Math.floor(i / 2));
-        const stable = word.slice(0, reveal);
-        const noise = Array.from({ length: word.length - reveal })
-          .map(() => GLYPHS[Math.floor(Math.random() * GLYPHS.length)])
-          .join('');
-        setOut(stable + noise);
-        if (reveal < word.length) requestAnimationFrame(tick);
-        else setOut(word);
-      };
-      requestAnimationFrame(tick);
-    }, delay * 1000);
-    return () => {
-      mounted = false;
-      clearTimeout(start);
-    };
-  }, [word, delay]);
-  return <span className="gradient-text italic font-mono md:font-display">{out || ' '}</span>;
-}
-
-function RouteDoodle() {
-  return (
-    <svg
-      viewBox="0 0 1200 600"
-      preserveAspectRatio="none"
-      className="absolute inset-0 z-[4] h-full w-full opacity-40 pointer-events-none mix-blend-screen"
-      aria-hidden
-    >
-      <defs>
-        <linearGradient id="heroRoute" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#ff7a18" stopOpacity="0" />
-          <stop offset="50%" stopColor="#ff7a18" />
-          <stop offset="100%" stopColor="#7cc5ff" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <motion.path
-        d="M-20 480 C 200 360, 360 520, 540 380 S 820 220, 1040 300 S 1240 140, 1240 140"
-        fill="none"
-        stroke="url(#heroRoute)"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeDasharray="6 12"
-        initial={{ pathLength: 0 }}
-        animate={{ pathLength: 1, strokeDashoffset: [0, -200] }}
-        transition={{
-          pathLength: { duration: 2.4, ease: 'easeInOut' },
-          strokeDashoffset: { repeat: Infinity, duration: 6, ease: 'linear' },
-        }}
-      />
-    </svg>
-  );
-}
-
-function HudChips() {
-  const chips = [
-    { icon: Navigation2, label: '34.1526° N · 77.5770° E', side: 'tl' },
-    { icon: Thermometer, label: '−4° C · clear', side: 'tr' },
-    { icon: Gauge, label: '78 km/h', side: 'bl' },
-    { icon: MapPin, label: 'Khardung La · Ladakh', side: 'br' },
-  ];
-  return (
-    <>
-      {chips.map((c, i) => (
-        <motion.div
-          key={c.label}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.3 + i * 0.12, duration: 0.6 }}
-          className={`absolute z-10 hidden md:flex items-center gap-2 glass !rounded-full px-4 py-2 text-xs text-sand/90 ${positions[c.side]}`}
-        >
-          <span className="h-1.5 w-1.5 rounded-full bg-ember animate-pulse" />
-          <c.icon className="h-3.5 w-3.5 text-ember" />
-          <span className="font-mono tracking-wider">{c.label}</span>
-        </motion.div>
-      ))}
-    </>
-  );
-}
-
-const positions = {
-  tl: 'top-24 left-8',
-  tr: 'top-24 right-8',
-  bl: 'bottom-24 left-8',
-  br: 'bottom-24 right-8',
-};

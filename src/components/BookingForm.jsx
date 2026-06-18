@@ -144,18 +144,19 @@ export default function BookingForm() {
       <style>{`
         .input {
           width: 100%;
-          background: rgba(255,255,255,0.05);
-          border: 1px solid rgba(255,255,255,0.1);
+          background: rgba(255,255,255,0.04);
+          border: 1px solid rgba(255,255,255,0.08);
           border-radius: 12px;
           padding: 0.7rem 1rem;
-          color: #f5efe6;
+          color: #F5F5F5;
           outline: none;
           transition: border-color .2s, background .2s;
         }
         .input:focus {
-          border-color: #ff7a18;
-          background: rgba(255,122,24,0.08);
+          border-color: rgba(197,164,109,0.5);
+          background: rgba(197,164,109,0.05);
         }
+        option { background: #151515; color: #F5F5F5; }
       `}</style>
     </section>
   );

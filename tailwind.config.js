@@ -9,6 +9,13 @@ module.exports = {
         deva: ['"Tiro Devanagari Hindi"', '"Noto Serif Devanagari"', 'serif'],
       },
       colors: {
+        // Luxury palette
+        luxury: '#0A0A0A',
+        card: '#151515',
+        cream: '#F5F5F5',
+        muted: '#A8A8A8',
+        gold: '#C5A46D',
+        // Legacy (kept for BookingForm)
         sand: '#f5efe6',
         ink: '#0b0f14',
         ember: '#ff7a18',
@@ -28,21 +35,21 @@ module.exports = {
           '0%': { backgroundPosition: '-200% 0' },
           '100%': { backgroundPosition: '200% 0' },
         },
-        wheel: {
-          '0%': { transform: 'rotate(0deg)' },
-          '100%': { transform: 'rotate(360deg)' },
+        ticker: {
+          '0%': { transform: 'translateX(0)' },
+          '100%': { transform: 'translateX(-50%)' },
         },
-        roadDash: {
-          '0%': { backgroundPosition: '0 0' },
-          '100%': { backgroundPosition: '-400px 0' },
+        fadeUp: {
+          '0%': { opacity: '0', transform: 'translateY(30px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
         },
       },
       animation: {
         'spin-slow': 'spinSlow 8s linear infinite',
         floaty: 'floaty 6s ease-in-out infinite',
         shimmer: 'shimmer 3s linear infinite',
-        wheel: 'wheel 0.6s linear infinite',
-        roadDash: 'roadDash 1.2s linear infinite',
+        ticker: 'ticker 30s linear infinite',
+        'fade-up': 'fadeUp 0.9s ease forwards',
       },
     },
   },
